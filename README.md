@@ -1,5 +1,7 @@
 # scan-queue
 
+[![CI](https://github.com/kishorekaarthik/scan-queue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kishorekaarthik/scan-queue/actions/workflows/ci.yml?query=branch%3Amain)
+
 A distributed file-scanning job queue in Java. Every uploaded file is scanned and
 every malicious file raises exactly one alert, even when workers, the alert sender
 and the alert receiver are killed at any moment. Postgres is the queue: jobs are
