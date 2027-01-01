@@ -126,7 +126,8 @@ class OutboxDeliveryIT {
         GenericContainer<?> webhook = webhook(0);
         try {
             sender.start();                                    // no webhook: every send fails
-            await("4 failed attempts", () -> ((Integer) outbox(job).get("attempts")) >= 4, 60);
+            await("4 failed attempts recorded", () -> jdbc.queryForObject(
+                    "SELECT count(*) FROM queue_event WHERE kind = 'ALERT_SEND_FAILED'", Long.class) >= 4, 60);
 
             // Each retry happens no earlier than the backoff scheduled by the previous
             // failure (both timestamps are from the DB clock), and the delays double.
