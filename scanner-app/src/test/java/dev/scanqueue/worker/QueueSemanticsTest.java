@@ -247,7 +247,9 @@ class QueueSemanticsTest extends IntegrationTestBase {
     void heartbeatKeepsASlowScanFromBeingStolen() throws Exception {
         UUID id = newJob("slow", 5);
         long lease = 1_500, heartbeat = 300, scanTime = 4_500;
+        CountDownLatch ownerIsScanning = new CountDownLatch(1);
         YaraRunner slowYara = (file, cancelled) -> {
+            ownerIsScanning.countDown();
             Thread.sleep(scanTime);
             return List.of();
         };
@@ -255,6 +257,7 @@ class QueueSemanticsTest extends IntegrationTestBase {
 
         ExecutorService pool = Executors.newSingleThreadExecutor();
         Future<Boolean> run = pool.submit(() -> owner.processOne("owner"));
+        assertThat(ownerIsScanning.await(10, TimeUnit.SECONDS)).isTrue();   // the owner holds the lease
 
         // A competing worker reaps and tries to claim for the whole scan.
         long until = System.currentTimeMillis() + scanTime;
